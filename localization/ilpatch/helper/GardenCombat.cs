@@ -877,7 +877,7 @@ namespace SDVMobileControls
 
                 float pCx, pCy;
                 GetCenter(who, out pCx, out pCy);
-                float maxDist = playerActivelyMovingAway ? 92f : 122f;
+                float maxDist = 162f;
                 float bestDistSq = maxDist * maxDist;
 
                 IEnumerable chars = _fLocCharacters != null ? AsEnumerableOrDuck(_fLocCharacters.GetValue(loc)) : null;
@@ -910,10 +910,11 @@ namespace SDVMobileControls
 
                     int candSlot;
                     bool candSpecial = false;
+                    bool glider = IsGliderMonster(c);
                     float candMaxDist;
                     if (kind == 2)
                     {
-                        candMaxDist = 92f;
+                        candMaxDist = 96f;
                         if (dSq > candMaxDist * candMaxDist) continue;
                         candSlot = FindPickaxeSlot(who);
                         if (candSlot < 0) continue;
@@ -924,13 +925,22 @@ namespace SDVMobileControls
                         object candWeapon;
                         candSlot = ChooseWeaponSlotInOrder(who, curTool, curIdx, c, out candWeapon, out candSpecial);
                         if (candSlot < 0) continue;
-                        candMaxDist = IsDaggerWeapon(candWeapon)
-                            ? (playerActivelyMovingAway ? 74f : 88f)
-                            : (playerActivelyMovingAway ? 92f : 122f);
+                        if (IsDaggerWeapon(candWeapon))
+                        {
+                            candMaxDist = glider
+                                ? (playerActivelyMovingAway ? 104f : 120f)
+                                : (playerActivelyMovingAway ? 90f : 104f);
+                        }
+                        else
+                        {
+                            candMaxDist = glider
+                                ? (playerActivelyMovingAway ? 136f : 160f)
+                                : (playerActivelyMovingAway ? 114f : 138f);
+                        }
                         if (dSq > candMaxDist * candMaxDist) continue;
                     }
 
-                    if (!IsGliderMonster(c) && !CanReachGroundMonster(loc, who, pCx, pCy, mCx, mCy))
+                    if (!glider && !CanReachGroundMonster(loc, who, pCx, pCy, mCx, mCy))
                         continue;
 
                     bestDistSq = dSq;
@@ -983,7 +993,7 @@ namespace SDVMobileControls
                         _mCharFaceGeneralDirection.Invoke(who, new object[] { targetVec });
                 }
 
-                cooldownFrames = 13;
+                cooldownFrames = 4;
                 return true;
             }
             catch { return false; }
