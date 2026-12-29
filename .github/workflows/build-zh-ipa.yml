@@ -118,7 +118,8 @@ jobs:
           PATCHER="$(find localization/ilpatch/patcher/bin/Release -name patcher.dll | head -n1)"
           VALIDATOR="$(find localization/ilpatch/validator/bin/Release -name validator.dll | head -n1)"
 
-          dotnet "$PATCHER" mobile work/dlls/SDVMobileControls.dll "$HELPER_MOBILE" work/patched/SDVMobileControls.dll
+          dotnet "$PATCHER" mobile work/dlls/SDVMobileControls.dll "$HELPER_MOBILE" work/patched/SDVMobileControls.dll | tee work/mobile_patch.log
+          grep -q "smart-combat patched" work/mobile_patch.log
           dotnet "$PATCHER" touch work/dlls/SDViOSTouchControls.dll "$HELPER_TOUCH" work/patched/SDViOSTouchControls.dll | tee work/touch_patch.log
           grep -q "weapon-double-swing patched" work/touch_patch.log
           dotnet "$PATCHER" touch work/dlls/SDViOS.dll "$HELPER_TOUCH" work/patched/SDViOS.dll
@@ -132,7 +133,7 @@ jobs:
         run: |
           VER="${{ steps.meta.outputs.ver }}"
           ORIG_IPA="work/orig/Garden-Launcher-${VER}-iOS16-27.ipa"
-          OUT_IPA="work/out/Garden-Launcher-${VER}-iOS16-27-英越中三语-unsigned.ipa"
+          OUT_IPA="work/out/Garden-Launcher-${VER}-iOS16-27-ZH-unsigned.ipa"
           python3 localization/scripts/repack_zh_ipa.py \
             --orig-ipa "$ORIG_IPA" \
             --out-ipa "$OUT_IPA" \
@@ -156,18 +157,23 @@ jobs:
         run: |
           TAG="${{ steps.meta.outputs.tag }}-zh"
           VER="${{ steps.meta.outputs.ver }}"
-          IPA="work/out/Garden-Launcher-${VER}-iOS16-27-英越中三语-unsigned.ipa"
+          IPA="work/out/Garden-Launcher-${VER}-iOS16-27-ZH-unsigned.ipa"
           SHA_FILE="work/out/SHA256SUMS-zh.txt"
           SHA="$(awk '{print $1}' "$SHA_FILE")"
           NOTES=$(cat <<EOF
-          # Garden Launcher iOS ${VER} 英 / 越 / 中三语汉化版（标准版）
+          # Garden Launcher iOS ${VER} 英 / 越 / 中三语汉化增强版（标准版）
 
           - **上游原项目**：https://github.com/hanprm9-dot/Garden-Launcher-iOS （对应官方版本 \`${{ steps.meta.outputs.tag }}\`）
           - **支持范围**：iOS 16.0 – 27+ 标准版（0% JIT，未签名 \`unsigned\` IPA）
 
           ## 本版改动
           1. **英 / 越 / 中三语汉化**：启动器原生界面 + 游戏内触控 / 存档 / 商店 / 联机等注入文案三语切换。
-          2. **修复武器单点挥两刀 Bug**：修复 \`SDViOSTouchControls.dll\` 中 \`TouchDelegatingModHooks.OnGame1_UpdateControlInput\` 在点击虚拟攻击按钮后同帧触发 \`SetAnotherClick + leftClick\` 导致剑/匕首单点挥两刀的问题（镰刀原版不受 \`anotherClick\` 影响）。
+          2. **修复武器单点挥两刀 Bug**：修复 \`SDViOSTouchControls.dll\` 中点击虚拟攻击按钮后同帧触发 \`SetAnotherClick + leftClick\` 导致剑/匕首单点挥两刀的问题。
+          3. **智能自动攻击与切工具增强**：
+             - 过滤倒地木乃伊、无虫子杀手的装甲虫、火山钉刺、化蛹蛆虫、潜伏熔岩怪、埋地钻地怪等不可伤状态；
+             - 按原版附魔公式自动切换背包中的虫子杀手 / 十字军 / 史莱姆杀手等最优武器，脱战或遇普通怪后自动切回原主武器；
+             - 缩壳岩蟹近身自动切镐子破壳；
+             - 区分飞行怪（隔石可打）与地面怪（隔石局部寻路，不被石头后的怪卡死），并修复石头后的怪抢走 Auto-Tool 切镐子优先级的问题。
 
           ## 安装提醒（重要）
           - 本包为**未签名 IPA**，需使用全能签 / AltStore / SideStore 等自签后安装。

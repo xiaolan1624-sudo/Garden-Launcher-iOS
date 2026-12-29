@@ -1,25 +1,14 @@
-# Garden Launcher iOS — 英 / 越 / 中三语汉化版
+# Garden Launcher iOS — 英 / 越 / 中三语汉化增强版
 
-本仓库是官方项目 **[hanprm9-dot/Garden-Launcher-iOS](https://github.com/hanprm9-dot/Garden-Launcher-iOS)** 的 Fork，用于维护 **英文 / 越南语 / 简体中文** 三语汉化、额外 Bug 修复以及通过 GitHub Actions 自动构建未签名标准版 IPA。
+本仓库是官方项目 **[hanprm9-dot/Garden-Launcher-iOS](https://github.com/hanprm9-dot/Garden-Launcher-iOS)** 的 Fork，完整说明请直接查看仓库根目录的 [README.md](README.md)。
 
-## 主要改动
+## 包含的核心改动
 
-1. **三语汉化（English / Tiếng Việt / 简体中文）**
-   - 原生启动器（`ModGarden/*.m`）：首次启动语言卡片、设置分段控件、右上角语言切换 pill、850 条中文词典，以及中文更新摘要（`summary_zh`）支持，语言配置同步写入 `NSUserDefaults` 与 `Documents/.garden/sdv_lang.cfg`。
-   - 游戏内注入文案（`localization/ilpatch/`）：使用 Mono.Cecil 对 `SDVMobileControls.dll`、`SDViOSTouchControls.dll`、`SDViOS.dll` 进行 IL 补丁与全量合法性校验。
-2. **修复武器单点挥两刀 Bug**
-   - 修复 `SDViOSTouchControls.dll` 中 `TouchDelegatingModHooks.OnGame1_UpdateControlInput` 在点击虚拟攻击按钮后，同一帧在 `base.OnGame1_UpdateControlInput` 之后又触发 `SetAnotherClick` + `leftClick` 导致剑和匕首单点攻击挥刀两次的问题。
-
-## 后续官方发新版时如何同步与出包
-
-1. 在 GitHub 本仓库页面点击 **Sync fork → Update branch** 同步官方最新提交（或本地 `git fetch upstream && git merge upstream/main`）。
-2. 如官方新版在 `ModGarden/` 或 `ModGarden/SDVMobileControls/` 新增了界面文案，补全对应翻译后推送到 `main`。
-3. 打开 GitHub **Actions → Build ZH Standard IPA → Run workflow**：
-   - `upstream_tag` 填新版本 Tag（如 `v3.0.17`，或填 `latest` 自动拉取官方最新 Release）
-   - `publish_release` 勾选 `true`
-   - 运行完成后即可在 **Releases** 下载对应的三语未签名标准版 IPA。
-
-## 安装说明
-
-- 下载的 IPA 为**未签名版**（`unsigned`），请使用个人签名工具签名后安装。
-- 签名时请**不要修改 Bundle ID**（保持 `com.gardenlauncher.sdvios`），直接覆盖安装即可保留存档、Mods 与设置。
+1. **三语汉化（English / Tiếng Việt / 简体中文）**：原生启动器 850 条中文词典（[LocalizationZh.inc](ModGarden/LocalizationZh.inc)）+ 游戏内 C# 注入翻译（[localization/ilpatch/](localization/ilpatch/)）。
+2. **修复武器单点挥两刀 Bug**：修复 `SDViOSTouchControls.dll` 点击虚拟攻击按钮导致剑/匕首同帧连挥两刀的问题。
+3. **智能战斗与自动切工具增强**（[GardenCombat.cs](localization/ilpatch/helper/GardenCombat.cs)）：
+   - 过滤倒地木乃伊、无虫子杀手的装甲虫、火山钉刺、化蛹蛆虫、潜伏熔岩怪、埋地钻地怪等 0 伤状态；
+   - 根据原版附魔公式自动切换克制/增伤武器（虫子杀手、十字军、史莱姆杀手），脱战或遇普通怪后自动切回原主武器；
+   - 缩壳岩蟹近身自动切镐子破壳；
+   - 区分飞行怪与地面怪（隔石局部寻路，不被石头后的怪卡死移动），并修复石头后的怪抢走 Auto-Tool 镐子优先级的问题。
+4. **GitHub Actions 一键出包**：[build-zh-ipa.yml](.github/workflows/build-zh-ipa.yml)。

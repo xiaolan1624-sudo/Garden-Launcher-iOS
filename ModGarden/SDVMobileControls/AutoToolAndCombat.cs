@@ -1,3 +1,4 @@
+// Runtime note: TryAutoAttack, FindMonsterNear, and FindBestWeaponSlot are enhanced via IL injection in localization/ilpatch/helper/GardenCombat.cs.
 using System;
 using Microsoft.Xna.Framework;
 using StardewValley;

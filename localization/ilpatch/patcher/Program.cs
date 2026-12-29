@@ -491,6 +491,56 @@ class P{
    }
    Console.WriteLine($"weapon-double-swing patched: freshVar=V_{freshVar.Index} wasUsingVar=V_{wasUsingVar.Index}");
  }
+ static void PatchSmartCombat(){
+   var t=FindType("AutoToolAndCombat");
+   if(t==null) throw new Exception("smart-combat: missing AutoToolAndCombat");
+   var mAttack=FindMethod(t,"TryAutoAttack");
+   var mNear=FindMethod(t,"FindMonsterNear");
+   var mBest=FindMethod(t,"FindBestWeaponSlot");
+   if(mAttack==null||mNear==null||mBest==null)
+     throw new Exception("smart-combat: missing target methods on AutoToolAndCombat");
+
+   var vec2=FindTypeRef("Microsoft.Xna.Framework.Vector2");
+   if(vec2==null) throw new Exception("smart-combat: missing Vector2 TypeRef");
+   var v2X=new FieldReference("X",mod.TypeSystem.Single,vec2);
+   var v2Y=new FieldReference("Y",mod.TypeSystem.Single,vec2);
+
+   var monsterRef=FindTypeRef("StardewValley.Monsters.Monster");
+   if(monsterRef==null){
+     var sv=mod.AssemblyReferences.FirstOrDefault(a=>a.Name.Contains("Stardew")&&!a.Name.Contains("Modding"));
+     if(sv==null) throw new Exception("smart-combat: missing Stardew Valley assembly ref");
+     monsterRef=new TypeReference("StardewValley.Monsters","Monster",mod,sv);
+   }
+
+   ReplaceBody(mAttack,il=>{
+     il.Append(Instruction.Create(OpCodes.Ldarg_0));
+     il.Append(Instruction.Create(OpCodes.Ldarg_1));
+     il.Append(Instruction.Create(OpCodes.Ldarg_2));
+     il.Append(Instruction.Create(OpCodes.Ldarg_3));
+     il.Append(Instruction.Create(OpCodes.Call,Z("TryAutoAttackSmart",4)));
+     il.Append(Instruction.Create(OpCodes.Ret));
+   });
+
+   ReplaceBody(mNear,il=>{
+     il.Append(Instruction.Create(OpCodes.Ldarg_0));
+     il.Append(Instruction.Create(OpCodes.Ldarga_S,mNear.Parameters[1]));
+     il.Append(Instruction.Create(OpCodes.Ldfld,v2X));
+     il.Append(Instruction.Create(OpCodes.Ldarga_S,mNear.Parameters[1]));
+     il.Append(Instruction.Create(OpCodes.Ldfld,v2Y));
+     il.Append(Instruction.Create(OpCodes.Ldarg_2));
+     il.Append(Instruction.Create(OpCodes.Call,Z("FindMonsterNearSmart",4)));
+     il.Append(Instruction.Create(OpCodes.Castclass,monsterRef));
+     il.Append(Instruction.Create(OpCodes.Ret));
+   });
+
+   ReplaceBody(mBest,il=>{
+     il.Append(Instruction.Create(OpCodes.Ldarg_0));
+     il.Append(Instruction.Create(OpCodes.Call,Z("FindBestWeaponSlotSmart",1)));
+     il.Append(Instruction.Create(OpCodes.Ret));
+   });
+
+   Console.WriteLine("smart-combat patched: TryAutoAttack + FindMonsterNear + FindBestWeaponSlot");
+ }
  static void Main(string[] args){
    string mode=args[0], target=args[1], helper=args[2], output=args[3];
    var asm=AssemblyDefinition.ReadAssembly(target); mod=asm.MainModule;
@@ -506,6 +556,7 @@ class P{
      PatchLanFallback();
      PatchLdstr();
      PatchPadBridge();
+     PatchSmartCombat();
    }else if(mode=="touch"){
      PatchOverlayFont();
      PatchLdstr();

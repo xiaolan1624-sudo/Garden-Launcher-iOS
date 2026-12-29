@@ -1,5 +1,5 @@
 using System;using System.Collections.Generic;using System.IO;using System.Text;
-namespace SDVMobileControls{internal static class GardenZh{
+namespace SDVMobileControls{internal static partial class GardenZh{
 private static int _langIndex;private static long _lastCheckTickMs=-10000;private static string _cfgPath;
 public static int LangIndex{get{long now=Environment.TickCount64;if(now-_lastCheckTickMs>=1200){_lastCheckTickMs=now;Refresh(null);}return _langIndex;}}
 public static bool IsVi{get{return LangIndex==1;}}public static bool IsZh{get{return LangIndex==2;}}

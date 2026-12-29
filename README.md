@@ -1,166 +1,72 @@
 <div align="center">
 
 <p>
-  <strong>English</strong> &nbsp;·&nbsp;
+  <strong>简体中文</strong> &nbsp;·&nbsp;
   <a href="README.vi.md">Tiếng Việt</a> &nbsp;·&nbsp;
-  <a href="INSTALL.md">Installation Guide</a> &nbsp;·&nbsp;
-  <a href="https://hanprm9-dot.github.io/Garden-Launcher-iOS/">Website</a> &nbsp;·&nbsp;
-  <a href="https://discord.gg/tuTKv9xQ2Z">Discord</a>
+  <a href="INSTALL.md">安装指南 (EN)</a> &nbsp;·&nbsp;
+  <a href="https://github.com/hanprm9-dot/Garden-Launcher-iOS">官方原项目 (Upstream)</a>
 </p>
 
 <img src="assets/Garden-Launcher-Icon.png" alt="Garden Launcher Logo" width="104" height="104" />
 
-<h1>Garden Launcher iOS</h1>
+<h1>Garden Launcher iOS 中文汉化增强版</h1>
 
 <p>
-  Manages installing, modding, and launching <strong>Stardew Valley PC 1.6.15</strong> with <strong>SMAPI 4.5.2</strong> on iOS &amp; iPadOS — with <strong>0% JIT</strong> out of the box and optional <strong>⚡ ARM64 Mono JIT</strong>.
+  基于官方开源项目 <a href="https://github.com/hanprm9-dot/Garden-Launcher-iOS">hanprm9-dot/Garden-Launcher-iOS</a> 构建的 <strong>英 / 越 / 简中三语汉化 &amp; 触控战斗优化版</strong>，支持在 iOS / iPadOS 上运行 <strong>星露谷物语 PC 1.6.15 + SMAPI 4.5.2</strong>（0% JIT 开箱即用）。
 </p>
 
 <p>
-  <a href="https://github.com/hanprm9-dot/Garden-Launcher-iOS/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hanprm9-dot/Garden-Launcher-iOS?style=flat-square&color=2ea44f&label=Release" alt="Latest Release" />
+  <a href="https://github.com/xiaolan1624-sudo/Garden-Launcher-iOS/releases">
+    <img src="https://img.shields.io/github/v/release/xiaolan1624-sudo/Garden-Launcher-iOS?include_prereleases&style=flat-square&color=2ea44f&label=Release" alt="Latest Release" />
   </a>
-  <a href="https://github.com/hanprm9-dot/Garden-Launcher-iOS/releases">
-    <img src="https://img.shields.io/github/downloads/hanprm9-dot/Garden-Launcher-iOS/total?style=flat-square&color=0969da&label=Downloads" alt="Downloads" />
-  </a>
-  <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-14.0%20–%2027+-111827?style=flat-square&logo=apple&logoColor=white" alt="iOS 14-27+" />
+  <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-16.0%20–%2027+-111827?style=flat-square&logo=apple&logoColor=white" alt="iOS 16-27+" />
   <img src="https://img.shields.io/badge/SMAPI-4.5.2-8957e5?style=flat-square" alt="SMAPI 4.5.2" />
+  <img src="https://img.shields.io/badge/语言-EN%20%7C%20VI%20%7C%20简中-0969da?style=flat-square" alt="Languages" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" />
-  </a>
-  <a href="https://discord.gg/tuTKv9xQ2Z">
-    <img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord" />
-  </a>
-  <a href="https://ko-fi.com/gardenlc/">
-    <img src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white" alt="Ko-fi" />
   </a>
 </p>
 
 </div>
 
 > [!IMPORTANT]
-> **100% Clean Open-Source Launcher (0% Copyrighted Game Files)**
-> Garden Launcher does **not** include any copyrighted files or assets from ConcernedApe LLC. You must supply your own legally owned **Stardew Valley PC 1.6.15** files (Steam or GOG).
+> **100% 纯净开源启动器（不含任何游戏版权文件）**
+> 本仓库不包含 ConcernedApe LLC 的任何游戏版权文件或资源。游玩前需自行准备正版 **Stardew Valley PC 1.6.15** 游戏文件（Steam / GOG）。
 
 ---
 
-## Requirements
+## 本仓库与官方原版（hanprm9-dot/Garden-Launcher-iOS）的区别
 
-- **iOS / iPadOS 14.0 or later** *(iOS 16.0+ recommended for Modern `UIScene` and `⚡ ARM64 JIT`)*
-- A legally owned copy of **Stardew Valley PC 1.6.15** (`Content/` + core PC `.dll` files)
-- An iOS sideloading tool (**TrollStore**, **SideStore**, **LiveContainer**, **Sideloadly**, or a signing certificate)
+本仓库直接 Fork 自官方上游，完整保留原版 **0% JIT Harmony 引擎、Mod Garden 管理、局域网联机、存档互通与内存保护** 等全部核心能力，并额外做了以下 4 项改进：
 
----
-
-## Downloads (`v3.0.16`)
-
-Choose the build that matches your iOS version and preferred runtime:
-
-| Edition | Supported iOS | Bundle ID | Runtime / Mod Support | Download |
-| :--- | :--- | :--- | :--- | :--- |
-| **Standard (iOS 14–15)** | iOS / iPadOS 14.0 – 15.x | `com.gardenlauncher.sdvios` | **0% JIT + Real Harmony Engine** (Mono Interpreter Detour · Classic `UIApplicationDelegate`) | [`Garden-Launcher-3.0.16-iOS14-15.ipa`](https://github.com/hanprm9-dot/Garden-Launcher-iOS/releases/download/v3.0.16/Garden-Launcher-3.0.16-iOS14-15.ipa) |
-| **Standard (iOS 16–27+)** | iOS / iPadOS 16.0 – 27+ | `com.gardenlauncher.sdvios` | **0% JIT + Real Harmony Engine** (Mono Interpreter Detour · Modern `UIScene`) | [`Garden-Launcher-3.0.16-iOS16-27.ipa`](https://github.com/hanprm9-dot/Garden-Launcher-iOS/releases/download/v3.0.16/Garden-Launcher-3.0.16-iOS16-27.ipa) |
-| **⚡ ARM64 JIT (iOS 16–27+)** | iOS / iPadOS 16.0 – 27+ (A10–A19 / M1–M4) | `com.gardenlauncher.sdvios.jit` | **Real ARM64 Mono JIT + 5-Tier Native Harmony** (fastest load times + TXM support) | [`Garden-Launcher-3.0.16-JIT-iOS16-27.ipa`](https://github.com/hanprm9-dot/Garden-Launcher-iOS/releases/download/v3.0.16/Garden-Launcher-3.0.16-JIT-iOS16-27.ipa) |
-
-> [!TIP]
-> Not sure which edition to pick? Start with **Standard (0% JIT)** — starting in **`v3.0.0`**, it runs **real C# Harmony mods** (Portraiture, SpaceCore, UI Info Suite 2, CJB, GMCM, Stardew Valley Expanded, Ridgeside Village, shaders, etc.) on every stock iPhone/iPad with zero JIT setup. Choose **⚡ ARM64 JIT** if you also want native ARM64 machine-code speed and faster heavy-modpack load times via **LiveContainer + StikDebug** or **TrollStore**.
+| 项目 | 官方原版 | 本汉化增强版 |
+| :--- | :--- | :--- |
+| **界面语言** | 英文 / 越南语双语 | **英文 / 越南语 / 简体中文三语**（启动器 850 条中文词典 + 游戏内触控/商店/联机/存档菜单注入翻译 + 中文更新摘要） |
+| **虚拟攻击按钮** | 装备剑或匕首时，轻点 1 下虚拟攻击按钮会在同帧触发 `SetAnotherClick` 导致连挥两刀 | **修复单点挥两刀 Bug**：单点攻击只挥 1 刀，主动连续点击仍可正常连击，长按持续挥刀不受影响 |
+| **智能自动攻击与切工具** | 1. 对倒地木乃伊、无虫子杀手时的装甲虫、钉刺、化蛹蛆虫等 0 伤怪仍无限空挥卡移动<br>2. 不会自动切背包克制武器（虫子杀手/十字军）<br>3. 地面怪被石头挡在后面仍原地空挥，且石头后的怪会抢走 Auto-Tool 切镐子优先级 | **全面增强智能战斗与切工具**：<br>1. 过滤倒地木乃伊、无虫子杀手的装甲虫、火山钉刺、化蛹蛆虫、潜伏熔岩怪、埋地钻地怪等不可伤目标<br>2. 按原版附魔增伤倍率自动从背包切出 **虫子杀手 / 十字军 / 史莱姆杀手** 等最优武器，脱战或遇普通怪后**自动切回原主武器**<br>3. **缩壳岩蟹**在近身范围内**自动切镐子破壳**，破壳后切回武器<br>4. 区分**飞行怪**（隔石照打）与**地面怪**（直线+局部寻路判定，被石头封死则不空挥），且石头后面的怪不再抢走 Auto-Tool 切镐子 |
+| **云端构建** | 仅发布官方成品 | 内置 **GitHub Actions** 工作流，同步上游后可一键编译原生库、打 IL 补丁、全量校验并自动发布标准版未签名 IPA |
 
 ---
 
-## Quick Start
+## 下载与安装（当前基准：官方 `v3.0.16`）
 
-1. Download the matching `.ipa` from [Releases](https://github.com/hanprm9-dot/Garden-Launcher-iOS/releases/latest) (or the table above).
-2. Sideload the launcher by following the **[Installation Guide (`INSTALL.md`)](INSTALL.md)** — includes dedicated step-by-step guides for **TrollStore**, **SideStore**, **LiveContainer + StikDebug (including iOS 26/27 TXM)**, **Sideloadly**, and **Certificates**.
-3. Open **Garden Launcher**, choose your language (**English** or **Tiếng Việt**), tap **Import Game Data**, and select your legal **Stardew Valley PC 1.6.15** folder or archive (`.zip` / `.rar` / `.7z`).
-4. Close and reopen the app. Once loaded, **double-tap with 3 fingers** anywhere to open **Mod Garden**.
-
-> [!NOTE]
-> **Upgrading from an older version?** Install the new `.ipa` directly **over** your existing app using the same Bundle ID — **do not uninstall first**. All Saves, Mods, QuickSaves, and Settings are preserved automatically.
+- 前往本仓库 **[Releases 页面](https://github.com/xiaolan1624-sudo/Garden-Launcher-iOS/releases)** 下载最新版 `Garden-Launcher-3.0.16-iOS16-27-ZH-unsigned.ipa`（0% JIT 标准版，支持 iOS 16.0 – 27+）。
+- 下载的 IPA 为**未签名版（unsigned）**，需使用全能签 / AltStore / SideStore / 个人开发证书自签后安装。
+- **覆盖安装保数据**：签名时请**保持原 Bundle ID（`com.gardenlauncher.sdvios`）**直接覆盖安装即可保留存档、Mods 和设置，**切勿先卸载**。
 
 ---
 
-## Documentation
+## 官方发新版后如何同步并一键出包
 
-- **[Installation Guide (`INSTALL.md`)](INSTALL.md)** ([Tiếng Việt](INSTALL.vi.md)) — Compare sideloading methods and follow step-by-step setup guides
-  - [SideStore Guide](docs/install-sidestore.md) · [LiveContainer + StikDebug (JIT) Guide](docs/install-livecontainer.md) · [TrollStore / Sideloadly / Certificate Guide](docs/install-trollstore-cert.md)
-- **[Modding Guide](docs/modding.md)** ([Tiếng Việt](docs/vi/modding.md)) — Installing mods via Mod Garden, 0% JIT vs ARM64 JIT Harmony support, and Diagnostics
-- **[Multiplayer & Co-op Guide](docs/coop.md)** ([Tiếng Việt](docs/vi/coop.md)) — 2-way LAN Co-op (PC ↔ iOS), Auto UDP Radar, Tailscale & ZeroTier
-- **[FAQ & Troubleshooting](docs/faq.md)** ([Tiếng Việt](docs/vi/faq.md)) — RAM tuning for 4GB/6GB devices, common fixes, and controls tips
-- **[Changelog](CHANGELOG.md)** — Full version history (`v1.0.0` – `v3.0.16`)
-
----
-
-## Features
-
-- **Dual Real Harmony Engine (`v3.0.0`):** Runs real C# Harmony detours on **both** **0% JIT** (Mono 8.0.33 Interpreter Detour with selective no-inline — 0% RX writes, works on stock iOS 14–27+) and **⚡ ARM64 Mono JIT** (5-tier native ARM64 patcher including Mode 5 TXM Mirrored Pool via StikDebug `universal.js`), with an optional Safe Mode toggle in **Settings → Engine**.
-- **Built-in Mod Garden (7-Tab Native UI):** Open anytime with a **3-finger double-tap** to install `.zip`/`.rar`/`.7z`/`.xnb`/folders, edit `config.json` visually, switch Mod Profiles, auto-heal APFS case mismatches, inspect live SMAPI Console Logs, and run automated Mod Conflict Diagnostics.
-- **Native Mobile Controls & External Input:** 4 touch modes (*Invisible*, *2-Button*, *Tap-to-Move A\**, *Hybrid*), exact diagonal tile targeting for watering/hoeing/planting, **Auto-Tool** (auto-enabled in Tap-to-Move), direct drag-and-drop furniture placement & pickup, Mobile green/red placement indicators, magnetic **Edit Layout** with Rect/Square/Circle PC keys, plus full MFi / Xbox / DualSense controller and Bluetooth keyboard/mouse support.
-- **Cross-Platform Saves & 2-Way LAN Co-op:** Import/export saves between PC, Android, and iOS with automatic UTF-8 BOM & APFS normalization, 20 in-game QuickSave slots, automatic Lidgren UDP (`24642`) LAN room radar with 1-tap Join, and `#COOP` modlist sync codes.
-- **Performance & Memory Shield:** Optional Telemetry HUD (real game-rendered FPS & live RAM), 60/45/30 FPS battery saver, automatic tilesheet pruning before Jetsam OOM, and instant Safe Area rotation sync.
+1. 在 GitHub 本仓库页面点击 **Sync fork → Update branch** 同步官方最新提交。
+2. 如官方新版在 `ModGarden/` 或 `ModGarden/SDVMobileControls/` 新增了界面文案，补全对应翻译后推送到 `main`。
+3. 进入 GitHub **Actions → Build ZH Standard IPA → Run workflow**：
+   - `upstream_tag` 填入官方新版本 Tag（如 `v3.0.17`，或填 `latest` 自动获取最新 Release）
+   - 勾选 `publish_release` 后点击运行，约 1 分钟即可在 **Releases** 获取新版本三语汉化 IPA。
 
 ---
 
-## Support & Community
+## 致谢
 
-- **Questions & Troubleshooting:** Join our [Discord Server](https://discord.gg/tuTKv9xQ2Z) or open a [GitHub Issue](https://github.com/hanprm9-dot/Garden-Launcher-iOS/issues/new/choose).
-- **Contributing & Security:** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-
-### Donate
-
-Garden Launcher iOS is **100% free, open-source, and ad-free**. If you'd like to support ongoing development:
-
-| International — Ko-fi | Vietnam — VietQR (NAPAS 24/7) |
-| :---: | :---: |
-| PayPal, Card, or Apple Pay<br /><br /><a href="https://ko-fi.com/gardenlc/"><img src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi" /></a> | **VietinBank** · Account: `14270686`<br /><img src="docs/assets/vietqr-garden.png" alt="VietQR VietinBank 14270686" width="190" /> |
-
----
-
-## Building / Development
-
-<details>
-<summary><strong>Expand build instructions (Windows / Linux / macOS)</strong></summary>
-
-### Prerequisites
-- `.NET 8 / 6 SDK` (builds `ModGarden/SDVMobileControls` & `scripts/patch_harmony_v3`)
-- `Clang` (LLVM 18+) or `Zig` (`zig cc`) + `ld64.lld` + `iPhoneOS16.5.sdk`
-- `Python 3.10+` & `zsign`
-- Base `SDViosport` runtime IPA (MIT) and patched runtime DLLs (`scripts/patch_harmony_v3` & `scripts/patch_perf_v7.ps1`)
-
-### Build Commands
-```bash
-# 1. Build the open-source SDVMobileControls SMAPI mod & v3 Harmony DLL patcher
-dotnet build ModGarden/SDVMobileControls/SDVMobileControls.csproj -c Release
-dotnet run --project scripts/patch_harmony_v3/patch_harmony_v3.csproj
-
-# 2. Package 0% JIT IPA (iOS 14–15 Classic UIApplicationDelegate)
-python3 scripts/package_embedded.py --launcher --no-scene --min-ios=14.0 \
-  <base.ipa> <SDVModGarden_ios14.dylib> <zsign> Garden-Launcher-3.0.16-iOS14-15.ipa \
-  <v3-host.dll> <v3-touch.dll> <Lidgren.Network.dll>
-
-# 3. Package 0% JIT IPA (iOS 16–27+ Modern UIScene)
-python3 scripts/package_embedded.py --launcher --min-ios=16.0 \
-  <base.ipa> <SDVModGarden_ios16.dylib> <zsign> Garden-Launcher-3.0.16-iOS16-27.ipa \
-  <v3-host.dll> <v3-touch.dll> <Lidgren.Network.dll>
-
-# 4. Build & sign ARM64 Mono JIT IPA (iOS 16–27+)
-python3 scripts/build_jit.py
-```
-
-</details>
-
----
-
-## Libraries & Attribution
-
-- **ConcernedApe (Eric Barone)** — Creator of *Stardew Valley*. All game rights belong to ConcernedApe LLC.
-- **[DeadAKJ/SDViosport](https://github.com/DeadAKJ/SDViosport)** — Open-source iOS .NET 8 / MonoGame host foundation (MIT).
-- **[SMAPI (Pathoschild)](https://smapi.io/)** — Stardew Modding API 4.5.2 (LGPL-3.0).
-- **Nguyễn Ngọc Nguyên ([@Mudkip267](https://github.com/Mudkip267/Garden-Launcher-iOS))** — Original Garden Launcher iOS vision & open-source foundation.
-- **[LiveContainer](https://github.com/khanhduytran0/LiveContainer)** & **[StikDebug](https://github.com/StephenDev0/StikDebug)** — iOS container & JIT debugging ecosystem (`universal.js` TXM protocol).
-- **[miniz](https://github.com/richgel999/miniz)**, **[zsign](https://github.com/zhlynn/zsign)**, **MonoGame**, and **.NET 8** — Open-source compression, signing, and runtime libraries.
-
----
-
-## License
-
-This project is licensed under the **[MIT License](LICENSE)**. Not affiliated with ConcernedApe LLC.
+- 感谢原作者 **[hanprm9-dot/Garden-Launcher-iOS](https://github.com/hanprm9-dot/Garden-Launcher-iOS)** 开发了优秀的 iOS 端星露谷 0% JIT 启动器与 Mod Garden。
+- 本项目遵循原仓库 **MIT License** 开源协议。
