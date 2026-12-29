@@ -815,7 +815,7 @@ static void sdvApplyAutoHideHomeIndicator(UIViewController *vc) {
 
     // Row 1: Native Segmented Control + Reset + Done
     UIStackView *row1 = mkHStack(7);
-    _seg = [[UISegmentedControl alloc] initWithItems:@[@"Menu Bar", @"XYAB", @"LT/RT", @"Stick", @"SET"]];
+    _seg = [[UISegmentedControl alloc] initWithItems:@[SDVL3(@"Menu Bar", @"Thanh menu", @"菜单栏"), @"XYAB", @"LT/RT", SDVL3(@"Stick", @"Joystick", @"摇杆"), @"SET"]];
     _seg.selectedSegmentIndex = 0;
     [_seg addTarget:self action:@selector(targetChanged:) forControlEvents:UIControlEventValueChanged];
     [row1 addArrangedSubview:_seg];
@@ -952,7 +952,7 @@ static void sdvApplyAutoHideHomeIndicator(UIViewController *vc) {
             _sl2.minimumValue = 0.05f; _sl2.maximumValue = 1.00f; _sl2.value = _cfg.joyOpacity;
             break;
         case 4:
-            _lbl1.text = @"SET";
+            _lbl1.text = SDVL3(@"SET", @"CAI DAT", @"设置");
             _sl1.minimumValue = 1.00f; _sl1.maximumValue = 2.00f; _sl1.value = _cfg.modalScale;
             _lbl2.text = @"MODS";
             _sl2.minimumValue = 0.80f; _sl2.maximumValue = 2.00f; _sl2.value = _cfg.drawerScale;
@@ -1359,7 +1359,7 @@ typedef struct {
     NSInteger dispFps = (NSInteger)llround(_smoothedFps);
     if (dispFps < 0) dispFps = 0;
     if (dispFps > 120) dispFps = 120;
-    NSString *suffix = (_ecoFpsMode > 0) ? @" Eco" : @"";
+    NSString *suffix = (_ecoFpsMode > 0) ? SDVL3(@" Eco", @" Eco", @" 节能") : @"";
     _lbl.text = [NSString stringWithFormat:SDVL(@"RAM %@ · Free %@ · %ldFPS%@", @"RAM %@ · Dư %@ · %ldFPS%@"),
         sdvFmtMemCompact(s.usedBytes), sdvFmtMemCompact(s.availBytes), (long)dispFps, suffix];
 }
@@ -4761,7 +4761,7 @@ static SDVKeyboardAlertWindow *gSdvKbWindow = nil;
     [row addArrangedSubview:btnCancel];
 
     UIButton *btnOk = [UIButton buttonWithType:UIButtonTypeSystem];
-    [btnOk setTitle:@"OK" forState:UIControlStateNormal];
+    [btnOk setTitle:SDVL3(@"OK", @"OK", @"确定") forState:UIControlStateNormal];
     btnOk.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightBold];
     btnOk.backgroundColor = [UIColor colorWithRed:0.14 green:0.64 blue:0.36 alpha:1.0];
     [btnOk setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
@@ -5282,9 +5282,11 @@ __attribute__((constructor)) static void startGardenControls(void) {
                         unlink(mp.fileSystemRepresentation);
                     }
                 }
-                const char *initStage = sdvIsVietnamese()
-                    ? "2|Đang khởi tạo lõi .NET 8 & hệ thống tệp…"
-                    : "2|Initializing .NET 8 core & file system…";
+                const char *initStage = sdvIsChinese()
+                    ? "2|正在初始化 .NET 8 核心与文件系统…"
+                    : (sdvIsVietnamese()
+                        ? "2|Đang khởi tạo lõi .NET 8 & hệ thống tệp…"
+                        : "2|Initializing .NET 8 core & file system…");
                 int sfd = open(gSdvBootStagePath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
                 if (sfd >= 0) {
                     (void)write(sfd, initStage, strlen(initStage));

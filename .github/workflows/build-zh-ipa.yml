@@ -1,0 +1,166 @@
+name: Build ZH Standard IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: "Upstream release tag (e.g. v3.0.16, or 'latest')"
+        required: true
+        default: "v3.0.16"
+        type: string
+      publish_release:
+        description: "Publish/update GitHub Release (<tag>-zh)"
+        required: true
+        default: true
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - "ModGarden/**"
+      - "localization/**"
+      - ".github/workflows/build-zh-ipa.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-zh-standard:
+    runs-on: macos-15
+    env:
+      UPSTREAM_REPO: hanprm9-dot/Garden-Launcher-iOS
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6 & 8 SDKs
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            6.0.x
+            8.0.x
+
+      - name: Resolve target upstream tag
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.upstream_tag }}"
+          if [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
+            TAG="$(gh release view --repo "$UPSTREAM_REPO" --json tagName --jq .tagName)"
+          fi
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "Target release: $TAG (version $VER)"
+
+      - name: Download official standard IPA (iOS16-27)
+        run: |
+          mkdir -p work/orig work/dlls work/patched work/out
+          gh release download "${{ steps.meta.outputs.tag }}" \
+            --repo "$UPSTREAM_REPO" \
+            --pattern "Garden-Launcher-${{ steps.meta.outputs.ver }}-iOS16-27.ipa" \
+            --dir work/orig --clobber
+          ls -lh work/orig
+
+      - name: Extract DLLs and compare native symbols
+        run: |
+          ORIG_IPA="work/orig/Garden-Launcher-${{ steps.meta.outputs.ver }}-iOS16-27.ipa"
+          unzip -p "$ORIG_IPA" "Payload/SDViOS.app/Frameworks/SDVModGarden.framework/BundledMods/SDVMobileControls/SDVMobileControls.dll" > work/dlls/SDVMobileControls.dll
+          unzip -p "$ORIG_IPA" "Payload/SDViOS.app/Mods/SDViOSTouchControls/SDViOSTouchControls.dll" > work/dlls/SDViOSTouchControls.dll
+          unzip -p "$ORIG_IPA" "Payload/SDViOS.app/SDViOS.dll" > work/dlls/SDViOS.dll
+          unzip -p "$ORIG_IPA" "Payload/SDViOS.app/Frameworks/SDVModGarden.framework/SDVModGarden" > work/dlls/SDVModGarden.orig
+          nm -gU work/dlls/SDVModGarden.orig | awk '{print $NF}' | sort -u > work/orig_syms.txt
+          echo "Original exported symbol count: $(wc -l < work/orig_syms.txt)"
+
+      - name: Build native SDVModGarden.framework (arm64)
+        run: |
+          bash localization/scripts/build_native_macos.sh work/native
+          nm -gU work/native/SDVModGarden | awk '{print $NF}' | sort -u > work/new_syms.txt
+          MISSING="$(comm -23 work/orig_syms.txt work/new_syms.txt || true)"
+          if [ -n "$MISSING" ]; then
+            echo "ERROR: Missing exported symbols compared to official SDVModGarden:"
+            echo "$MISSING"
+            exit 1
+          fi
+          echo "All original exported symbols present."
+
+      - name: Build IL helpers, patcher, and validator
+        run: |
+          dotnet build localization/ilpatch/helper/helper.csproj -c Release
+          dotnet build localization/ilpatch/helper-touch/helper-touch.csproj -c Release
+          dotnet build localization/ilpatch/patcher/patcher.csproj -c Release
+          dotnet build localization/ilpatch/validator/validator.csproj -c Release
+
+      - name: Patch DLLs and run full IL validator
+        run: |
+          HELPER_MOBILE="$(find localization/ilpatch/helper/bin/Release -name GardenZhHelper.dll | head -n1)"
+          HELPER_TOUCH="$(find localization/ilpatch/helper-touch/bin/Release -name GardenZhHelper.dll | head -n1)"
+          PATCHER="$(find localization/ilpatch/patcher/bin/Release -name patcher.dll | head -n1)"
+          VALIDATOR="$(find localization/ilpatch/validator/bin/Release -name validator.dll | head -n1)"
+
+          dotnet "$PATCHER" mobile work/dlls/SDVMobileControls.dll "$HELPER_MOBILE" work/patched/SDVMobileControls.dll
+          dotnet "$PATCHER" touch work/dlls/SDViOSTouchControls.dll "$HELPER_TOUCH" work/patched/SDViOSTouchControls.dll | tee work/touch_patch.log
+          grep -q "weapon-double-swing patched" work/touch_patch.log
+          dotnet "$PATCHER" touch work/dlls/SDViOS.dll "$HELPER_TOUCH" work/patched/SDViOS.dll
+
+          dotnet "$VALIDATOR" \
+            work/patched/SDVMobileControls.dll \
+            work/patched/SDViOSTouchControls.dll \
+            work/patched/SDViOS.dll
+
+      - name: Repack and verify standard IPA
+        run: |
+          VER="${{ steps.meta.outputs.ver }}"
+          ORIG_IPA="work/orig/Garden-Launcher-${VER}-iOS16-27.ipa"
+          OUT_IPA="work/out/Garden-Launcher-${VER}-iOS16-27-英越中三语-unsigned.ipa"
+          python3 localization/scripts/repack_zh_ipa.py \
+            --orig-ipa "$ORIG_IPA" \
+            --out-ipa "$OUT_IPA" \
+            --framework work/native/SDVModGarden \
+            --mobile-dll work/patched/SDVMobileControls.dll \
+            --touch-dll work/patched/SDViOSTouchControls.dll \
+            --host-dll work/patched/SDViOS.dll \
+            --sha256-out work/out/SHA256SUMS-zh.txt
+          cat work/out/SHA256SUMS-zh.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: garden-launcher-zh-standard-${{ steps.meta.outputs.ver }}
+          path: |
+            work/out/*.ipa
+            work/out/SHA256SUMS-zh.txt
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}-zh"
+          VER="${{ steps.meta.outputs.ver }}"
+          IPA="work/out/Garden-Launcher-${VER}-iOS16-27-英越中三语-unsigned.ipa"
+          SHA_FILE="work/out/SHA256SUMS-zh.txt"
+          SHA="$(awk '{print $1}' "$SHA_FILE")"
+          NOTES=$(cat <<EOF
+          # Garden Launcher iOS ${VER} 英 / 越 / 中三语汉化版（标准版）
+
+          - **上游原项目**：https://github.com/hanprm9-dot/Garden-Launcher-iOS （对应官方版本 \`${{ steps.meta.outputs.tag }}\`）
+          - **支持范围**：iOS 16.0 – 27+ 标准版（0% JIT，未签名 \`unsigned\` IPA）
+
+          ## 本版改动
+          1. **英 / 越 / 中三语汉化**：启动器原生界面 + 游戏内触控 / 存档 / 商店 / 联机等注入文案三语切换。
+          2. **修复武器单点挥两刀 Bug**：修复 \`SDViOSTouchControls.dll\` 中 \`TouchDelegatingModHooks.OnGame1_UpdateControlInput\` 在点击虚拟攻击按钮后同帧触发 \`SetAnotherClick + leftClick\` 导致剑/匕首单点挥两刀的问题（镰刀原版不受 \`anotherClick\` 影响）。
+
+          ## 安装提醒（重要）
+          - 本包为**未签名 IPA**，需使用全能签 / AltStore / SideStore 等自签后安装。
+          - **保留原始 Bundle ID（\`com.gardenlauncher.sdvios\`）直接覆盖安装**即可保留原有存档、Mods 与设置，请勿先卸载。
+
+          ## SHA-256
+          \`\`\`
+          ${SHA}  $(basename "$IPA")
+          \`\`\`
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" "$SHA_FILE" --clobber
+            gh release edit "$TAG" --title "Garden Launcher iOS ${VER} 三语汉化版" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$IPA" "$SHA_FILE" --title "Garden Launcher iOS ${VER} 三语汉化版" --notes "$NOTES"
+          fi

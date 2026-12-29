@@ -424,7 +424,7 @@ static NSString *sdvDetectSourcePlatform(NSString *srcDir, NSString *mainHead, B
     if ([mainHead rangeOfString:@"whichModData"].location != NSNotFound ||
         [mainHead rangeOfString:@"spacechase0"].location != NSNotFound ||
         [mainHead rangeOfString:@"Pathoschild"].location != NSNotFound) {
-        return @"PC / SMAPI Modded";
+        return SDVL3(@"PC / SMAPI Modded", @"PC / SMAPI có Mod", @"PC / SMAPI（带 Mod）");
     }
     return SDVL(@"PC / Android / Cross-Platform", @"PC / Android / Đa nền tảng");
 }

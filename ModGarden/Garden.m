@@ -4409,8 +4409,12 @@ static void sdvParseAndStoreRemoteUpdateDict(NSDictionary *json, BOOL isGithubRe
                 }
             });
         }
-        id sumObj = (!sdvIsVietnamese() && json[@"summary_en"]) ? json[@"summary_en"]
+        // Update summary by language: zh -> summary_zh, else summary_en (never
+        // summary_vi); vi -> summary_vi; en -> summary_en; generic "summary"
+        // is the last-resort fallback for every language.
+        id sumObj = (sdvIsChinese() && json[@"summary_zh"]) ? json[@"summary_zh"]
                   : (sdvIsVietnamese() && json[@"summary_vi"]) ? json[@"summary_vi"]
+                  : (!sdvIsVietnamese() && json[@"summary_en"]) ? json[@"summary_en"]
                   : json[@"summary"];
         summary = sdvNormalizeSummaryLines(sumObj, nil);
     } else {

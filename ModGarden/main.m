@@ -181,7 +181,7 @@ static NSString *sdvProbeLocalNetwork(void) {
         _barContainer = [UIView new];
         [self addSubview:_barContainer];
 
-        NSArray *titles = @[@"HIDE", @"SET", @"KEY", @"MENU", @"MODS"];
+        NSArray *titles = @[SDVL3(@"HIDE", @"AN", @"隐藏"), SDVL3(@"SET", @"CAI DAT", @"设置"), SDVL3(@"KEY", @"PHIM", @"按键"), SDVL3(@"MENU", @"MENU", @"菜单"), @"MODS"];
         NSArray *colors = @[rgba(0x1C2A32, 0.88), rgba(0x1C2A32, 0.88), rgba(0x224455, 0.88), rgba(0x664024, 0.88), rgba(0x483B66, 0.88)];
         NSMutableArray *ps = [NSMutableArray array];
         NSMutableArray *ls = [NSMutableArray array];
@@ -308,7 +308,7 @@ static NSString *sdvProbeLocalNetwork(void) {
         pinAll(clk, _clockBox, 1);
         [self addSubview:_clockBox];
 
-        NSArray<NSString *> *hudTitles = @[@"BAG", @"MAP", @"QST", @"SAVE", @"KEY", @"☺", @"HIDE", @"EDIT", @"<"];
+        NSArray<NSString *> *hudTitles = @[SDVL3(@"BAG", @"TUI", @"背包"), SDVL3(@"MAP", @"BAN DO", @"地图"), SDVL3(@"QST", @"NV", @"任务"), SDVL3(@"SAVE", @"LUU", @"存档"), SDVL3(@"KEY", @"PHIM", @"按键"), @"☺", SDVL3(@"HIDE", @"AN", @"隐藏"), SDVL3(@"EDIT", @"SUA", @"编辑"), @"<"];
         NSMutableArray *hp = [NSMutableArray array];
         NSMutableArray *hl = [NSMutableArray array];
         for (NSString *t in hudTitles) {
@@ -996,7 +996,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
 }
 
 -(void)toggleLanguagePillTapped {
-    NSString *next = sdvIsVietnamese() ? @"en" : @"vi";
+    NSString *next = sdvIsVietnamese() ? @"zh" : (sdvIsChinese() ? @"en" : @"vi");
     [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight] impactOccurred];
     sdvSetLauncherLanguage(next, YES);
 }
@@ -1111,7 +1111,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
     [topBarRow addArrangedSubview:_pausePillLabel];
 #endif
 
-    _langPillBtn = mkIOSButton(@"EN", @"globe", kBgCardSubtle, kInkPrimary, 11.5, UIEdgeInsetsMake(4.5, 9, 4.5, 9));
+    _langPillBtn = mkIOSButton(sdvIsChinese() ? @"中文" : (sdvIsVietnamese() ? @"VI" : @"EN"), @"globe", kBgCardSubtle, kInkPrimary, 11.5, UIEdgeInsetsMake(4.5, 9, 4.5, 9));
     _langPillBtn.layer.cornerRadius = 11.0;
     [_langPillBtn setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [_langPillBtn addTarget:self action:@selector(toggleLanguagePillTapped) forControlEvents:UIControlEventTouchUpInside];
@@ -1329,7 +1329,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
     [sideStack addArrangedSubview:_sidebarHintLbl];
 
 #ifdef GARDEN_IN_GAME
-    _closeBtn = mkIOSButton(@"Return to Game", @"play.fill", kTintBlue, UIColor.whiteColor, 14, UIEdgeInsetsMake(8, 12, 8, 12));
+    _closeBtn = mkIOSButton(SDVL(@"Return to Game", @"Về game"), @"play.fill", kTintBlue, UIColor.whiteColor, 14, UIEdgeInsetsMake(8, 12, 8, 12));
     [_closeBtn.heightAnchor constraintEqualToConstant:38].active = YES;
     [_closeBtn addTarget:self action:@selector(closeManager) forControlEvents:UIControlEventTouchUpInside];
     [sideStack addArrangedSubview:_closeBtn];
@@ -1346,7 +1346,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
     if (isJitBuild) {
         _statusLabel.text = _library
             ? [NSString stringWithFormat:(isJitOn ? SDVL(@"%ld active · ⚡ ARM64 JIT", @"%ld mod · ⚡ ARM64 JIT") : SDVL(@"%ld active · JIT Off", @"%ld mod · Chưa bật JIT")), (long)enabledCount]
-            : (isJitOn ? @"Stardew 1.6.15 · ⚡ ARM64 JIT" : @"Stardew 1.6.15 · JIT Off");
+            : (isJitOn ? @"Stardew 1.6.15 · ⚡ ARM64 JIT" : SDVL3(@"Stardew 1.6.15 · JIT Off", @"Stardew 1.6.15 · Chưa bật JIT", @"Stardew 1.6.15 · JIT 关闭"));
         _statusLabel.textColor = isJitOn ? kTintGreen : kTintOrange;
     } else {
         _statusLabel.text = _library
@@ -1375,7 +1375,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
     _resumeIconBtn.accessibilityLabel = SDVL(@"Return to Game", @"Về game");
 #endif
     if (_langPillBtn) {
-        [_langPillBtn setTitle:(sdvIsVietnamese() ? @"VI" : @"EN") forState:UIControlStateNormal];
+        [_langPillBtn setTitle:(sdvIsChinese() ? @"中文" : (sdvIsVietnamese() ? @"VI" : @"EN")) forState:UIControlStateNormal];
     }
 
     BOOL ready = _root.path.length && [gameDataStatus(_root.path)[@"ready"] boolValue];
@@ -2410,7 +2410,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
 }
 
 -(void)languageSegChanged:(UISegmentedControl *)seg {
-    NSString *code = (seg.selectedSegmentIndex == 1) ? @"vi" : @"en";
+    NSString *code = (seg.selectedSegmentIndex == 2) ? @"zh" : ((seg.selectedSegmentIndex == 1) ? @"vi" : @"en");
     [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight] impactOccurred];
     sdvSetLauncherLanguage(code, YES);
 }
@@ -2572,7 +2572,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
                 [edRow addArrangedSubview:mkAnimatedIconBadge(@"arrow.up.left.and.down.right.and.arrow.up.right.and.down.left", kTintBlue, 28, SDVIconAnimNone)];
                 [edRow addArrangedSubview:mkLabel(SDVL(@"Drag & Resize Toolbar", @"Kéo & chỉnh cỡ trực tiếp"), 13.5, UIFontWeightMedium, kInkPrimary)];
                 [edRow addArrangedSubview:[UIView new]];
-                SDVAppleButton *edBtn = mkIOSButton(@"Edit Layout", @"slider.horizontal.below.rectangle", kTintBlue, UIColor.whiteColor, 12.5, UIEdgeInsetsMake(7, 11, 7, 11));
+                SDVAppleButton *edBtn = mkIOSButton(SDVL(@"Edit Layout", @"Edit Layout"), @"slider.horizontal.below.rectangle", kTintBlue, UIColor.whiteColor, 12.5, UIEdgeInsetsMake(7, 11, 7, 11));
                 [edBtn setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
                 [edBtn addTarget:self action:@selector(editToolbarLayoutTapped) forControlEvents:UIControlEventTouchUpInside];
                 [edRow addArrangedSubview:edBtn];
@@ -2634,7 +2634,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
                 pTC.tag = 1; [pTC addTarget:self action:@selector(hudPosPresetTapped:) forControlEvents:UIControlEventTouchUpInside];
                 SDVAppleButton *pBL = mkIOSButton(SDVL(@"Bottom-Left", @"Trái dưới"), nil, kBgCardSubtle, kInkPrimary, 11.5, UIEdgeInsetsMake(7, 8, 7, 8));
                 pBL.tag = 2; [pBL addTarget:self action:@selector(hudPosPresetTapped:) forControlEvents:UIControlEventTouchUpInside];
-                SDVAppleButton *pEd = mkIOSButton(@"Edit Layout", @"slider.horizontal.below.rectangle", kTintBlue, UIColor.whiteColor, 11.5, UIEdgeInsetsMake(7, 9, 7, 9));
+                SDVAppleButton *pEd = mkIOSButton(SDVL(@"Edit Layout", @"Edit Layout"), @"slider.horizontal.below.rectangle", kTintBlue, UIColor.whiteColor, 11.5, UIEdgeInsetsMake(7, 9, 7, 9));
                 [pEd addTarget:self action:@selector(enterMobileEditLayoutTapped) forControlEvents:UIControlEventTouchUpInside];
                 SDVAppleButton *pRst = mkIOSButton(@"", @"arrow.counterclockwise", [kTintOrange colorWithAlphaComponent:0.14], kTintOrange, 12, UIEdgeInsetsMake(7, 8, 7, 8));
                 [pRst setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
@@ -2651,7 +2651,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
                 [visBox addArrangedSubview:mkLabel(SDVL(@"Visible Top Bar Buttons (tap to toggle)", @"Chọn nút hiện trên thanh trên (chạm để bật/tắt)"), 12, UIFontWeightMedium, kInkSecondary)];
                 UIStackView *chipRow = mkHStack(5);
                 chipRow.distribution = UIStackViewDistributionFillEqually;
-                NSArray<NSString *> *chipNames = @[@"BAG", @"MAP", @"QST", @"SAVE", @"KEY", @"HIDE", @"EDIT"];
+                NSArray<NSString *> *chipNames = @[SDVL3(@"BAG", @"TUI", @"背包"), SDVL3(@"MAP", @"BAN DO", @"地图"), SDVL3(@"QST", @"NV", @"任务"), SDVL3(@"SAVE", @"LUU", @"存档"), SDVL3(@"KEY", @"PHIM", @"按键"), SDVL3(@"HIDE", @"AN", @"隐藏"), SDVL3(@"EDIT", @"SUA", @"编辑")];
                 for (NSInteger bit = 0; bit < (NSInteger)chipNames.count; bit++) {
                     BOOL on = ((_mobileCfg.hudMask >> bit) & 1) != 0;
                     SDVAppleButton *cb = mkIOSButton(chipNames[bit], nil,
@@ -2729,7 +2729,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
                      @"Chạm phím bên dưới (hàng tím là các phím Mod hay dùng nhất) để thêm nút nổi lên màn hình, sau đó bấm Edit Layout để kéo vị trí & kích thước."),
                 @"keyboard.fill", kTintPurple)];
             [addRow addArrangedSubview:[UIView new]];
-            SDVAppleButton *editBtn = mkIOSButton(@"Edit Layout", @"slider.horizontal.below.rectangle", kTintBlue, UIColor.whiteColor, 12.5, UIEdgeInsetsMake(7, 11, 7, 11));
+            SDVAppleButton *editBtn = mkIOSButton(SDVL(@"Edit Layout", @"Edit Layout"), @"slider.horizontal.below.rectangle", kTintBlue, UIColor.whiteColor, 12.5, UIEdgeInsetsMake(7, 11, 7, 11));
             [editBtn setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
             [editBtn addTarget:self action:@selector(enterMobileEditLayoutTapped) forControlEvents:UIControlEventTouchUpInside];
             [addRow addArrangedSubview:editBtn];
@@ -2792,7 +2792,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
                     UIStackView *kr = mkHStack(10);
                     [kr addArrangedSubview:mkBadgePill(ce.label ?: @"KEY", [kTintPurple colorWithAlphaComponent:0.16], kTintPurple, 12)];
                     UIStackView *kt = mkVStack(1);
-                    [kt addArrangedSubview:mkLabel([NSString stringWithFormat:@"%@ (Key %ld)", ce.label, (long)ce.keyCode], 13, UIFontWeightSemibold, kInkPrimary)];
+                    [kt addArrangedSubview:mkLabel([NSString stringWithFormat:SDVL3(@"%@ (Key %ld)", @"%@ (Phím %ld)", @"%@（键码 %ld）"), ce.label, (long)ce.keyCode], 13, UIFontWeightSemibold, kInkPrimary)];
                     [kt addArrangedSubview:mkLabel([NSString stringWithFormat:@"%.0f%%, %.0f%% · %.0f%% × %.0f%%", ce.x * 100, ce.y * 100, ce.w * 100, ce.h * 100], 11.5, UIFontWeightRegular, kInkSecondary)];
                     [kr addArrangedSubview:kt];
                     [kr addArrangedSubview:[UIView new]];
@@ -2892,8 +2892,8 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
         [langRow addArrangedSubview:mkAnimatedIconBadge(@"globe", kTintBlue, 28, SDVIconAnimPulse)];
         [langRow addArrangedSubview:mkLabel(SDVL(@"Language", @"Ngôn ngữ"), 13.5, UIFontWeightRegular, kInkPrimary)];
         [langRow addArrangedSubview:[UIView new]];
-        UISegmentedControl *langSeg = [[UISegmentedControl alloc] initWithItems:@[@"English", @"Tiếng Việt"]];
-        langSeg.selectedSegmentIndex = sdvIsVietnamese() ? 1 : 0;
+        UISegmentedControl *langSeg = [[UISegmentedControl alloc] initWithItems:@[@"English", @"Tiếng Việt", @"简体中文"]];
+        langSeg.selectedSegmentIndex = sdvIsChinese() ? 2 : (sdvIsVietnamese() ? 1 : 0);
         [langSeg setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
         [langSeg addTarget:self action:@selector(languageSegChanged:) forControlEvents:UIControlEventValueChanged];
         [langRow addArrangedSubview:langSeg];
@@ -3298,7 +3298,7 @@ static id sdvParseModConfigJsonData(NSData *raw, NSJSONReadingOptions extraOpts,
     float op = pcFocus ? (_mobileCfg.pcKeySyncHud ? _mobileCfg.hudOpacity : _mobileCfg.pcKeyOpacity) : _mobileCfg.hudOpacity;
     float sc = pcFocus ? _mobileCfg.pcKeyScale : _mobileCfg.hudScale;
     NSString *hex = pcFocus ? (_mobileCfg.pcKeySyncHud ? _mobileCfg.hudColorHex : _mobileCfg.pcKeyColorHex) : _mobileCfg.hudColorHex;
-    NSString *stStr = (st == 1) ? SDVL(@"Smooth", @"Thường") : @"Pixel";
+    NSString *stStr = (st == 1) ? SDVL(@"Smooth", @"Thường") : SDVL3(@"Pixel", @"Pixel", @"像素");
     _hudPreviewMetaLbl.text = [NSString stringWithFormat:@"%@ · #%@ · %d%% · %d%%",
         stStr, hex ?: @"6B4423", (int)roundf(op * 100), (int)roundf(sc * 100)];
 }
@@ -4152,7 +4152,7 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
     NSString *fname = path.lastPathComponent ?: @"log";
     _consoleMetaLbl.text = [NSString stringWithFormat:SDVL(@"%@ · %.1f KB · %ld lines · %ld err · %ld warn%@", @"%@ · %.1f KB · %ld dòng · %ld lỗi · %ld cảnh báo%@"),
         fname, (double)totalBytes / 1024.0, (long)shown, (long)errCnt, (long)warnCnt,
-        _consolePaused ? SDVL(@" · PAUSED", @" · TẠM DỪNG") : @" · LIVE 1s"];
+        _consolePaused ? SDVL(@" · PAUSED", @" · TẠM DỪNG") : SDVL3(@" · LIVE 1s", @" · TRỰC TIẾP 1s", @" · 实时 1s")];
 
     if (_consoleAutoScroll && _consoleTextView.attributedText.length > 0) {
         NSRange endRange = NSMakeRange(_consoleTextView.attributedText.length - 1, 1);
@@ -4174,7 +4174,7 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
 
 -(void)consoleTogglePause {
     _consolePaused = !_consolePaused;
-    [_consoleLiveBtn setTitle:_consolePaused ? SDVL(@"Resume", @"Tiếp tục") : @"LIVE" forState:UIControlStateNormal];
+    [_consoleLiveBtn setTitle:_consolePaused ? SDVL(@"Resume", @"Tiếp tục") : SDVL3(@"LIVE", @"TRỰC TIẾP", @"实时") forState:UIControlStateNormal];
     _consoleLiveBtn.backgroundColor = _consolePaused ? kBgCardSubtle : [kTintGreen colorWithAlphaComponent:0.18];
     [_consoleLiveBtn setTitleColor:_consolePaused ? kInkPrimary : kTintGreen forState:UIControlStateNormal];
     if (_consoleLiveDot) {
@@ -4217,8 +4217,8 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
 
     BOOL isJitBuild = (getenv("GARDEN_JIT_BUILD") && getenv("GARDEN_JIT_BUILD")[0] == '1');
     NSArray<NSString *> *srcItems = isJitBuild
-        ? @[@"SMAPI", @"Engine", @"Boot", @"JIT Log"]
-        : @[@"SMAPI Log", @"Engine Log", @"Boot Log"];
+        ? @[@"SMAPI", SDVL3(@"Engine", @"Engine", @"引擎"), SDVL3(@"Boot", @"Khởi động", @"启动"), SDVL3(@"JIT Log", @"Log JIT", @"JIT 日志")]
+        : @[SDVL3(@"SMAPI Log", @"Log SMAPI", @"SMAPI 日志"), SDVL3(@"Engine Log", @"Log Engine", @"引擎日志"), SDVL3(@"Boot Log", @"Log khởi động", @"启动日志")];
     UISegmentedControl *srcSeg = [[UISegmentedControl alloc] initWithItems:srcItems];
     srcSeg.selectedSegmentIndex = MAX(0, MIN((NSInteger)srcItems.count - 1, _consoleSource));
     [srcSeg addTarget:self action:@selector(consoleSourceChanged:) forControlEvents:UIControlEventValueChanged];
@@ -4234,7 +4234,7 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
     [ctrlBox addArrangedSubview:fltSeg];
 
     UIStackView *btnRow = mkHStack(8);
-    _consoleLiveBtn = mkIOSButton(_consolePaused ? SDVL(@"Resume", @"Tiếp tục") : @"LIVE", @"dot.radiowaves.left.and.right",
+    _consoleLiveBtn = mkIOSButton(_consolePaused ? SDVL(@"Resume", @"Tiếp tục") : SDVL3(@"LIVE", @"TRỰC TIẾP", @"实时"), @"dot.radiowaves.left.and.right",
         _consolePaused ? kBgCardSubtle : [kTintGreen colorWithAlphaComponent:0.18],
         _consolePaused ? kInkPrimary : kTintGreen, 12.0, UIEdgeInsetsMake(6, 10, 6, 10));
     [_consoleLiveBtn addTarget:self action:@selector(consoleTogglePause) forControlEvents:UIControlEventTouchUpInside];
@@ -4309,13 +4309,13 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
     BOOL isJitBuild = (getenv("GARDEN_JIT_BUILD") && getenv("GARDEN_JIT_BUILD")[0] == '1');
     BOOL isJitActive = (getenv("GARDEN_JIT_ACTIVE") && getenv("GARDEN_JIT_ACTIVE")[0] == '1');
     int hModeAbout = sdv_harmony_get_mode();
-    NSString *hBadgeAbout = (hModeAbout == 2) ? @" · Harmony JIT" : ((hModeAbout == 1) ? @" · Harmony 0% JIT" : @" · Harmony Off");
+    NSString *hBadgeAbout = (hModeAbout == 2) ? @" · Harmony JIT" : ((hModeAbout == 1) ? @" · Harmony 0% JIT" : SDVL3(@" · Harmony Off", @" · Harmony tắt", @" · Harmony 关闭"));
     if (isJitBuild) {
         const char *modeEnv = getenv("GARDEN_JIT_MODE");
         NSString *modeStr = (modeEnv && modeEnv[0]) ? [NSString stringWithUTF8String:modeEnv] : @"ARM64 Mono JIT";
         [topTxt addArrangedSubview:mkLabel(isJitActive
             ? [NSString stringWithFormat:@"iOS / iPadOS 16–27+ · SMAPI 4.5.2 · ⚡ %@%@", modeStr, hBadgeAbout]
-            : @"iOS / iPadOS 16–27+ · SMAPI 4.5.2 · JIT Build (Attach StikDebug)", 12, UIFontWeightSemibold,
+            : SDVL3(@"iOS / iPadOS 16–27+ · SMAPI 4.5.2 · JIT Build (Attach StikDebug)", @"iOS / iPadOS 16–27+ · SMAPI 4.5.2 · Bản JIT (Gắn StikDebug)", @"iOS / iPadOS 16–27+ · SMAPI 4.5.2 · JIT 版（需连接 StikDebug）"), 12, UIFontWeightSemibold,
             isJitActive ? kTintGreen : kTintOrange)];
     } else {
         [topTxt addArrangedSubview:mkLabel([NSString stringWithFormat:@"iOS / iPadOS 14–27+ · SMAPI 4.5.2 · 0%% JIT%@", hBadgeAbout], 12, UIFontWeightRegular, kInkSecondary)];
@@ -4331,8 +4331,8 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
     [langRow addArrangedSubview:mkAnimatedIconBadge(@"globe", kTintBlue, 28, SDVIconAnimNone)];
     [langRow addArrangedSubview:mkLabel(SDVL(@"Launcher Language", @"Ngôn ngữ Launcher"), 13.5, UIFontWeightMedium, kInkPrimary)];
     [langRow addArrangedSubview:[UIView new]];
-    UISegmentedControl *langSeg = [[UISegmentedControl alloc] initWithItems:@[@"English", @"Tiếng Việt"]];
-    langSeg.selectedSegmentIndex = sdvIsVietnamese() ? 1 : 0;
+    UISegmentedControl *langSeg = [[UISegmentedControl alloc] initWithItems:@[@"English", @"Tiếng Việt", @"简体中文"]];
+    langSeg.selectedSegmentIndex = sdvIsChinese() ? 2 : (sdvIsVietnamese() ? 1 : 0);
     [langSeg setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [langSeg addTarget:self action:@selector(languageSegChanged:) forControlEvents:UIControlEventValueChanged];
     [langRow addArrangedSubview:langSeg];
@@ -4525,7 +4525,7 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
         UIAlertController *a = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:SDVL(@"Updated to v%@!", @"Đã cập nhật lên v%@!"), ver]
             message:[NSString stringWithFormat:SDVL(@"Verified SHA-256 and installed %lu updated files.\n\nSave your progress if in-game, then close and reopen Garden Launcher to apply.", @"Đã xác thực SHA-256 và áp dụng %lu tệp cập nhật.\n\nLưu game nếu đang chơi, sau đó đóng và mở lại Garden Launcher để áp dụng."), (unsigned long)deployed]
             preferredStyle:UIAlertControllerStyleAlert];
-        [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [a addAction:[UIAlertAction actionWithTitle:SDVL3(@"OK", @"OK", @"确定") style:UIAlertActionStyleDefault handler:nil]];
         [self presentSafely:a];
     }];
 }
@@ -4765,11 +4765,12 @@ static BOOL sdvResolveXnaKeyString(NSString *rawKey, NSString **outLabel, NSInte
 
     for (NSDictionary *pr in profiles) {
         NSString *pName = pr[@"name"] ?: @"Profile";
+        NSString *pDisp = pr[@"name"] ?: SDVL3(@"Profile", @"Hồ sơ", @"档案");
         NSInteger cnt = [pr[@"count"] integerValue];
-        NSString *title = [NSString stringWithFormat:SDVL(@"Load \"%@\" (%ld mods)", @"Nạp \"%@\" (%ld mod)"), pName, (long)cnt];
+        NSString *title = [NSString stringWithFormat:SDVL(@"Load \"%@\" (%ld mods)", @"Nạp \"%@\" (%ld mod)"), pDisp, (long)cnt];
         [sh addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
             (void)a;
-            applyMode([@"profile:" stringByAppendingString:pName], [NSString stringWithFormat:SDVL(@"Loaded profile \"%@\"", @"Đã nạp hồ sơ \"%@\""), pName]);
+            applyMode([@"profile:" stringByAppendingString:pName], [NSString stringWithFormat:SDVL(@"Loaded profile \"%@\"", @"Đã nạp hồ sơ \"%@\""), pDisp]);
         }]];
     }
 
