@@ -124,9 +124,9 @@ def main() -> None:
         b"sdv_harmony_allow_method",
         b"sdv_harmony_allow_field",
         b"sdv_harmony_last_error",
-        "简体中文".encode("utf-8"),
     ):
         assert proof in fw_bytes, f"Missing {proof!r} in {FRAMEWORK}"
+    assert ("简体中文".encode("utf-8") in fw_bytes) or ("简体中文".encode("utf-16le") in fw_bytes), f"Missing 简体中文 string in {FRAMEWORK}"
 
     mobile_bytes = mobile_dll.read_bytes()
     touch_bytes = touch_dll.read_bytes()
