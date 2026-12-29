@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   build-zh-standard:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       UPSTREAM_REPO: hanprm9-dot/Garden-Launcher-iOS
       GH_TOKEN: ${{ github.token }}
@@ -33,12 +33,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install LLVM/lld and archive tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm unzip xz-utils
+
       - name: Setup .NET 6 & 8 SDKs
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
             6.0.x
             8.0.x
+
+      - name: Cache iPhoneOS16.5.sdk
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: work-sdk/iPhoneOS16.5.sdk
+          key: iphoneos-sdk-16.5-theos
+
+      - name: Download iPhoneOS16.5.sdk
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p work-sdk
+          gh release download --repo theos/sdks --pattern "iPhoneOS16.5.sdk.tar.xz" --dir work-sdk --clobber
+          tar -xJf work-sdk/iPhoneOS16.5.sdk.tar.xz -C work-sdk
+          rm -f work-sdk/iPhoneOS16.5.sdk.tar.xz
+          ls -la work-sdk/iPhoneOS16.5.sdk
 
       - name: Resolve target upstream tag
         id: meta
@@ -68,13 +89,13 @@ jobs:
           unzip -p "$ORIG_IPA" "Payload/SDViOS.app/Mods/SDViOSTouchControls/SDViOSTouchControls.dll" > work/dlls/SDViOSTouchControls.dll
           unzip -p "$ORIG_IPA" "Payload/SDViOS.app/SDViOS.dll" > work/dlls/SDViOS.dll
           unzip -p "$ORIG_IPA" "Payload/SDViOS.app/Frameworks/SDVModGarden.framework/SDVModGarden" > work/dlls/SDVModGarden.orig
-          nm -gU work/dlls/SDVModGarden.orig | awk '{print $NF}' | sort -u > work/orig_syms.txt
+          llvm-nm --defined-only --extern-only --just-symbol-name work/dlls/SDVModGarden.orig | sort -u > work/orig_syms.txt
           echo "Original exported symbol count: $(wc -l < work/orig_syms.txt)"
 
       - name: Build native SDVModGarden.framework (arm64)
         run: |
-          bash localization/scripts/build_native_macos.sh work/native
-          nm -gU work/native/SDVModGarden | awk '{print $NF}' | sort -u > work/new_syms.txt
+          bash localization/scripts/build_native_linux.sh work-sdk/iPhoneOS16.5.sdk work/native
+          llvm-nm --defined-only --extern-only --just-symbol-name work/native/SDVModGarden | sort -u > work/new_syms.txt
           MISSING="$(comm -23 work/orig_syms.txt work/new_syms.txt || true)"
           if [ -n "$MISSING" ]; then
             echo "ERROR: Missing exported symbols compared to official SDVModGarden:"
