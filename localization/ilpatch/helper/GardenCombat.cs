@@ -47,6 +47,9 @@ namespace SDVMobileControls
         private static MethodInfo _mCharGetBoundingBox;
         private static MethodInfo _mCharFaceGeneralDirection;
 
+        private static PropertyInfo _pInvCount;
+        private static MethodInfo _mInvGetItem;
+
         private static FieldInfo _fGame1EventUp;
         private static PropertyInfo _pGame1CurrentEvent;
         private static MethodInfo _mEventCanUseTool;
@@ -77,6 +80,42 @@ namespace SDVMobileControls
         private static object _lastInspectMonster;
         private static long _lastInspectTickMs;
 
+        private static Assembly ResolveStardewAssembly(object sampleLoc, object sampleWho)
+        {
+            try
+            {
+                if (sampleWho != null)
+                {
+                    Type t = sampleWho.GetType();
+                    while (t != null)
+                    {
+                        if (t.FullName == "StardewValley.Farmer")
+                            return t.Assembly;
+                        t = t.BaseType;
+                    }
+                    return sampleWho.GetType().Assembly;
+                }
+                if (sampleLoc != null)
+                {
+                    Type t = sampleLoc.GetType();
+                    while (t != null)
+                    {
+                        if (t.FullName == "StardewValley.GameLocation")
+                            return t.Assembly;
+                        t = t.BaseType;
+                    }
+                }
+                Assembly[] loaded = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < loaded.Length; i++)
+                {
+                    if (loaded[i].GetType("StardewValley.Game1", false) != null)
+                        return loaded[i];
+                }
+            }
+            catch { }
+            return null;
+        }
+
         private static void EnsureCombatReflection(object sampleLoc, object sampleWho)
         {
             if (_combatInit) return;
@@ -85,12 +124,19 @@ namespace SDVMobileControls
                 const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
                 const BindingFlags stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
-                Assembly sdvAsm = sampleLoc != null ? sampleLoc.GetType().Assembly : (sampleWho != null ? sampleWho.GetType().Assembly : null);
+                Assembly sdvAsm = ResolveStardewAssembly(sampleLoc, sampleWho);
                 if (sdvAsm == null) return;
 
                 _tMonster = sdvAsm.GetType("StardewValley.Monsters.Monster", false);
                 _tMeleeWeapon = sdvAsm.GetType("StardewValley.Tools.MeleeWeapon", false);
                 _tPickaxe = sdvAsm.GetType("StardewValley.Tools.Pickaxe", false);
+
+                Type tInv = sdvAsm.GetType("StardewValley.Inventories.Inventory", false);
+                if (tInv != null)
+                {
+                    _pInvCount = tInv.GetProperty("Count", any);
+                    _mInvGetItem = tInv.GetMethod("get_Item", any, null, new Type[] { typeof(int) }, null);
+                }
 
                 Type tGame1 = sdvAsm.GetType("StardewValley.Game1", false);
                 if (tGame1 != null)
@@ -114,13 +160,17 @@ namespace SDVMobileControls
                 if (tPf != null)
                     _mPathFinderWalkable = tPf.GetMethod("IsTileWalkable", stat);
 
+                Type tItem = sdvAsm.GetType("StardewValley.Item", false);
+                if (tItem != null)
+                    _pObjQualifiedId = tItem.GetProperty("QualifiedItemId", any);
+
                 Type tObj = sdvAsm.GetType("StardewValley.Object", false);
                 if (tObj != null)
                 {
                     _mObjIsPassable = tObj.GetMethod("isPassable", any, null, Type.EmptyTypes, null);
                     _mObjIsBreakableStone = tObj.GetMethod("IsBreakableStone", any, null, Type.EmptyTypes, null);
                     _pObjName = tObj.GetProperty("Name", any);
-                    _pObjQualifiedId = tObj.GetProperty("QualifiedItemId", any);
+                    if (_pObjQualifiedId == null) _pObjQualifiedId = tObj.GetProperty("QualifiedItemId", any);
                 }
 
                 Type tClump = sdvAsm.GetType("StardewValley.TerrainFeatures.ResourceClump", false);
@@ -222,6 +272,61 @@ namespace SDVMobileControls
                 _combatInit = _fLocCharacters != null && _pPlayerItems != null;
             }
             catch { }
+        }
+
+        private static int GetInventoryCount(object itemsObj)
+        {
+            if (itemsObj == null) return 0;
+            try
+            {
+                if (_pInvCount == null)
+                {
+                    Type t = itemsObj.GetType();
+                    _pInvCount = t.GetProperty("Count", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                }
+                if (_pInvCount != null)
+                    return (int)_pInvCount.GetValue(itemsObj, null);
+            }
+            catch { }
+            return 0;
+        }
+
+        private static object GetInventoryItem(object itemsObj, int index)
+        {
+            if (itemsObj == null || index < 0) return null;
+            try
+            {
+                if (_mInvGetItem == null)
+                {
+                    Type t = itemsObj.GetType();
+                    _mInvGetItem = t.GetMethod("get_Item", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[] { typeof(int) }, null);
+                }
+                if (_mInvGetItem != null)
+                    return _mInvGetItem.Invoke(itemsObj, new object[] { index });
+            }
+            catch { }
+            return null;
+        }
+
+        private static IEnumerable AsEnumerableOrDuck(object col)
+        {
+            if (col == null) return null;
+            if (col is IEnumerable en) return en;
+            try
+            {
+                MethodInfo getEnum = col.GetType().GetMethod("GetEnumerator", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                if (getEnum == null) return null;
+                object enumerator = getEnum.Invoke(col, null);
+                if (enumerator == null) return null;
+                MethodInfo moveNext = enumerator.GetType().GetMethod("MoveNext", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                PropertyInfo curProp = enumerator.GetType().GetProperty("Current", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (moveNext == null || curProp == null) return null;
+                List<object> list = new List<object>();
+                while ((bool)moveNext.Invoke(enumerator, null))
+                    list.Add(curProp.GetValue(enumerator, null));
+                return list;
+            }
+            catch { return null; }
         }
 
         private static object ReadNetValue(object netObj)
@@ -359,7 +464,8 @@ namespace SDVMobileControls
                 return false;
             try
             {
-                if (_fToolEnchantments.GetValue(weapon) is IEnumerable enchs)
+                IEnumerable enchs = AsEnumerableOrDuck(_fToolEnchantments.GetValue(weapon));
+                if (enchs != null)
                 {
                     foreach (object e in enchs)
                         if (e != null && e.GetType().Name == enchClassName)
@@ -402,13 +508,14 @@ namespace SDVMobileControls
             if (who == null || _pPlayerItems == null) return -1;
             try
             {
-                IList items = _pPlayerItems.GetValue(who, null) as IList;
-                if (items == null) return -1;
+                object itemsObj = _pPlayerItems.GetValue(who, null);
+                int count = GetInventoryCount(itemsObj);
+                if (count <= 0) return -1;
                 int maxItems = _pPlayerMaxItems != null ? (int)_pPlayerMaxItems.GetValue(who, null) : 12;
-                int total = Math.Min(Math.Max(12, maxItems), items.Count);
+                int total = Math.Min(Math.Max(12, maxItems), count);
                 for (int i = 0; i < total; i++)
                 {
-                    object item = items[i];
+                    object item = GetInventoryItem(itemsObj, i);
                     if (!IsNonScytheWeapon(item)) continue;
                     if (string.IsNullOrEmpty(requiredEnch) || WeaponHasEnchantment(item, requiredEnch))
                         return i;
@@ -425,8 +532,9 @@ namespace SDVMobileControls
             if (who == null || _pPlayerItems == null) return -1;
             try
             {
-                IList items = _pPlayerItems.GetValue(who, null) as IList;
-                if (items == null) return -1;
+                object itemsObj = _pPlayerItems.GetValue(who, null);
+                int count = GetInventoryCount(itemsObj);
+                if (count <= 0) return -1;
 
                 bool required;
                 string prefEnch = GetPreferredEnchantmentForMonster(monster, out required);
@@ -442,7 +550,7 @@ namespace SDVMobileControls
                     int enchSlot = FindFirstWeaponSlotInOrder(who, prefEnch);
                     if (enchSlot >= 0)
                     {
-                        chosenWeapon = items[enchSlot];
+                        chosenWeapon = GetInventoryItem(itemsObj, enchSlot);
                         isSpecialSwap = true;
                         return enchSlot;
                     }
@@ -452,10 +560,14 @@ namespace SDVMobileControls
 
                 // 2. Normal monster (or no matching enchantment in inventory):
                 //    If currently holding a temporary auto-swapped weapon/pickaxe, restore the saved main weapon if valid.
-                if (_savedPrevSlot >= 0 && curIdx == _autoSwappedSlot && _savedPrevSlot < items.Count && IsNonScytheWeapon(items[_savedPrevSlot]))
+                if (_savedPrevSlot >= 0 && curIdx == _autoSwappedSlot && _savedPrevSlot < count)
                 {
-                    chosenWeapon = items[_savedPrevSlot];
-                    return _savedPrevSlot;
+                    object savedItem = GetInventoryItem(itemsObj, _savedPrevSlot);
+                    if (IsNonScytheWeapon(savedItem))
+                    {
+                        chosenWeapon = savedItem;
+                        return _savedPrevSlot;
+                    }
                 }
 
                 // 3. Keep player's currently held weapon (sword / dagger / club)
@@ -469,7 +581,7 @@ namespace SDVMobileControls
                 int firstSlot = FindFirstWeaponSlotInOrder(who, null);
                 if (firstSlot >= 0)
                 {
-                    chosenWeapon = items[firstSlot];
+                    chosenWeapon = GetInventoryItem(itemsObj, firstSlot);
                     return firstSlot;
                 }
             }
@@ -482,12 +594,16 @@ namespace SDVMobileControls
             if (who == null || _pPlayerItems == null || _tPickaxe == null) return -1;
             try
             {
-                IList items = _pPlayerItems.GetValue(who, null) as IList;
-                if (items == null) return -1;
+                object itemsObj = _pPlayerItems.GetValue(who, null);
+                int count = GetInventoryCount(itemsObj);
+                if (count <= 0) return -1;
                 int maxItems = _pPlayerMaxItems != null ? (int)_pPlayerMaxItems.GetValue(who, null) : 12;
-                int total = Math.Min(Math.Max(12, maxItems), items.Count);
+                int total = Math.Min(Math.Max(12, maxItems), count);
                 for (int i = 0; i < total; i++)
-                    if (items[i] != null && _tPickaxe.IsInstanceOfType(items[i])) return i;
+                {
+                    object item = GetInventoryItem(itemsObj, i);
+                    if (item != null && _tPickaxe.IsInstanceOfType(item)) return i;
+                }
             }
             catch { }
             return -1;
@@ -532,7 +648,8 @@ namespace SDVMobileControls
                 }
                 if (_fLocResourceClumps != null && _pClumpTile != null)
                 {
-                    if (_fLocResourceClumps.GetValue(loc) is IEnumerable clumps)
+                    IEnumerable clumps = AsEnumerableOrDuck(_fLocResourceClumps.GetValue(loc));
+                    if (clumps != null)
                     {
                         foreach (object c in clumps)
                         {
@@ -568,7 +685,8 @@ namespace SDVMobileControls
                 }
                 if (_fLocResourceClumps != null && _pClumpTile != null)
                 {
-                    if (_fLocResourceClumps.GetValue(loc) is IEnumerable clumps)
+                    IEnumerable clumps = AsEnumerableOrDuck(_fLocResourceClumps.GetValue(loc));
+                    if (clumps != null)
                     {
                         foreach (object c in clumps)
                         {
@@ -704,8 +822,9 @@ namespace SDVMobileControls
                     _restoreCooldownTicks--;
                     if (_restoreCooldownTicks == 0)
                     {
-                        IList items = _pPlayerItems != null ? (_pPlayerItems.GetValue(who, null) as IList) : null;
-                        if (items != null && _savedPrevSlot >= 0 && _savedPrevSlot < items.Count)
+                        object itemsObj = _pPlayerItems != null ? _pPlayerItems.GetValue(who, null) : null;
+                        int count = GetInventoryCount(itemsObj);
+                        if (_savedPrevSlot >= 0 && _savedPrevSlot < count)
                             _pPlayerCurrentToolIndex.SetValue(who, _savedPrevSlot, null);
                         _savedPrevSlot = -1;
                         _autoSwappedSlot = -1;
@@ -761,7 +880,7 @@ namespace SDVMobileControls
                 float maxDist = playerActivelyMovingAway ? 92f : 122f;
                 float bestDistSq = maxDist * maxDist;
 
-                IEnumerable chars = _fLocCharacters != null ? (_fLocCharacters.GetValue(loc) as IEnumerable) : null;
+                IEnumerable chars = _fLocCharacters != null ? AsEnumerableOrDuck(_fLocCharacters.GetValue(loc)) : null;
                 if (chars == null)
                 {
                     TryRestorePrevSlot(who);
@@ -876,7 +995,7 @@ namespace SDVMobileControls
             EnsureCombatReflection(loc, null);
             try
             {
-                IEnumerable chars = _fLocCharacters != null ? (_fLocCharacters.GetValue(loc) as IEnumerable) : null;
+                IEnumerable chars = _fLocCharacters != null ? AsEnumerableOrDuck(_fLocCharacters.GetValue(loc)) : null;
                 if (chars == null) return null;
 
                 int tileX = (int)Math.Floor(wx / 64f);
