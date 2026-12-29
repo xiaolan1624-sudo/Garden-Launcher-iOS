@@ -14,7 +14,7 @@ LLVM_NM="$(command -v llvm-nm-18 || command -v llvm-nm)"
 echo "[build_native_linux] CLANG=$CLANG LLD=$LLD SDK=$SDK"
 
 "$CLANG" -c "$MOD/Embedded.m" \
-  -ObjC -fobjc-arc -O2 -g -fno-objc-constant-literals -fasynchronous-unwind-tables \
+  -ObjC -fobjc-arc -O2 -g -fasynchronous-unwind-tables \
   -Wall -Wextra -Wunguarded-availability-new \
   -Wno-unused-parameter -Wno-nullability-completeness \
   -isysroot "$SDK" -iframework "$SDK/System/Library/Frameworks" \
